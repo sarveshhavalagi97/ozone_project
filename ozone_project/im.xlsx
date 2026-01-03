@@ -1,0 +1,112 @@
+MySQL connection successful!
+Fetched table data into DataFrames successfully!
+
+Table Samples:
+
+order_details (first 5 rows):
+ id          created_on          updated_on  version        contact_mail_id contact_name         cust_addr   cust_contact cust_name estimated_weight job_number order_id               project_name site_contact_mail_id site_contact_no site_contact_person site_location  area
+  1 2023-01-12 15:38:26 2023-05-15 10:14:02        2          abc@gmail.com         John             Dubai 00971566959406    Philip           100 kg       2001    00001           ABC Construction        abc@gmail.com      9856474637               Rahul         Dubai     1
+  2 2023-01-17 15:09:53 2023-01-17 15:10:01        1 ListenLights@gmail.com         Levi             Japan     0678965433    Reiner            150kg       2002    00002 ListenLights Constructions    centrix@gmail.com      0633425674                Eren         Japan     2
+  3 2023-01-17 15:37:08 2023-01-17 15:37:32        3          abc@gmail.com         Balu      Sharjah, UAE     1234567899      Lulu              200       2003    00003          Lulu Mall Sharjah        abc@gmail.com      1234567899                Balu       Sharjah     3
+  4 2023-01-18 17:28:57 2023-01-18 17:28:57        1        shree@gmail.com        shree xyz construction      1234567891   shree k            15000       2004    00004                 apartment        abc@gmail.com       4776573876                 raj           usa     3
+  5 2023-01-18 17:42:22 2023-01-18 17:42:22        1      john123@gmail.com         John         Bangalore   094653672536      John               50       2005    00005        Infra Constructions    john123@gmail.com    094653672536                John     Bangalore     2
+
+phase_details (first 5 rows):
+ id          created_on          updated_on  version area bld bom_wt eng_release_dt eng_sched_dt est_wt phase prod_sched_end prod_sched_start  revision ship_sched_end ship_sched_st  finance_status  order_details  phase_status
+  1 2023-01-12 15:41:07 2023-02-28 20:43:27        4 None  01   None     2023-01-31   2023-01-01    100   101     2023-02-28       2023-02-01       1.0     2023-03-30    2023-03-01               1              1             1
+  2 2023-01-17 15:15:11 2023-01-17 15:15:11        0 None  01   None     2023-02-07   2023-01-17    150   101     2023-03-07       2023-02-17       NaN     2023-04-07    2023-03-17               2              2             2
+  3 2023-01-17 15:43:49 2023-01-18 10:58:41        4 None  01   None     2023-01-17   2023-01-17    100   101     2023-01-30       2023-01-18       2.0     2023-02-02    2023-01-31               2              3             2
+  4 2023-01-17 15:57:48 2023-01-17 16:11:25        3 None  01   None     2023-01-17   2023-01-17    100   102     2023-01-31       2023-01-18       2.0     2023-02-08    2023-02-02               2              3             2
+  5 2023-01-17 17:45:33 2023-01-17 17:45:33        0 None  01   None            NaT          NaT          002            NaT              NaT       NaN            NaT           NaT               1              1             1
+
+part_mark (first 5 rows):
+ id          created_on          updated_on  version  is_buyout_item  length  max_paint_coat_no paint_code    part_desc part_mark  qty  revision surface_area  total_wt  unit_wt  groupids  max_operation paint  phase_details description item_code piece_description piece_mark_name piece_mark_qty pieceunit_wt prod_grp_id thickness width
+  1 2023-01-12 17:40:58 2023-02-28 20:43:31        2               0     112                  2         AA Mainframe BU         1    1         1            5      2.00     2.00         1              5  None              1        None      None              None            None           None         None        None      None  None
+  2 2023-01-12 17:40:58 2023-02-28 20:50:11        2               0     123                  2         AA Mainframe SE         2    5         1            6     25.00     5.00         1              5  None              1        None      None              None            None           None         None        None      None  None
+  3 2023-01-12 17:40:59 2023-02-28 20:50:11        2               0     123                  2         AA Mainframe HR         3    6         1        5.712    794.46   132.41         1              5  None              1        None      None              None            None           None         None        None      None  None
+  4 2023-01-12 17:40:59 2023-02-28 20:50:12        2               0      11                  2         AA Mainframe FE         4    4         1        0.075      8.44     2.11         1              5  None              1        None      None              None            None           None         None        None      None  None
+  5 2023-01-12 17:40:59 2023-02-28 20:50:12        2               0     121                  2         AA  MainframeWA         5    3         1        0.087      7.47     2.49         1              5  None              1        None      None              None            None           None         None        None      None  None
+
+fabrication (first 5 rows):
+ id          created_on          updated_on  version comp_qty prev_qty  operation  part_mark  production
+  1 2023-01-12 18:02:13 2023-01-12 18:02:13        0        1        0          5          1           1
+  2 2023-01-12 18:02:13 2023-01-12 18:02:13        0        2        0          5          2           1
+  3 2023-01-12 18:02:13 2023-01-12 18:02:13        0        3        0          5          3           1
+  4 2023-01-12 18:02:13 2023-01-12 18:02:13        0        4        0          5          4           1
+  5 2023-01-17 16:16:51 2023-01-19 11:42:35        1        4        0          3        241           2
+
+Generated SQL: SELECT DISTINCT
+pm.part_mark,
+pm.qty,
+COALESCE(f.comp_qty, 0) AS comp_qty
+FROM
+pwf.order_details o
+JOIN
+pwf.phase_details p ON o.id = p.order_details
+JOIN
+pwf.part_mark pm ON pm.phase_details = p.id
+LEFT JOIN (
+SELECT
+f.part_mark,
+f.comp_qty,
+f.operation,
+f.production,
+pd.id AS phase_details_id
+FROM
+pwf.order_details od
+JOIN
+pwf.phase_details pd ON od.id = pd.order_details
+JOIN
+pwf.part_mark pm ON pm.phase_details = pd.id
+JOIN
+pwf.fabrication f ON f.part_mark = pm.id
+JOIN
+pwf.production p ON f.production = p.id
+JOIN
+pwf.operation o ON o.id = f.operation
+WHERE
+f.operation = 5
+AND pm.max_paint_coat_no > 0
+AND pm.max_paint_coat_no = p.coat_no
+AND pm.phase_details = p.phase_details
+AND pd.phase = 101
+AND pd.bld = 01
+AND od.job_number = 2001
+AND pm.part_mark = 50
+) f ON f.part_mark = pm.id AND f.phase_details_id = p.id
+WHERE
+p.phase = 101
+AND p.bld = 01
+AND o.job_number = 2001
+AND pm.part_mark = 50;
+
+Query Result:
+part_mark  qty comp_qty
+       50   37        0
+
+Final Answer:
+Based on the provided data and template, here's how you can format the balance report for the given conditions:
+
+Given the data:
+- part_mark: 50
+- qty: 37
+- comp_qty: 0
+
+And the conditions:
+- order_id: 00001 or job_number: 2001
+- bld: 01
+- phase: 101
+
+The balance can be calculated as the difference between the planned quantity and the completed quantity, which in this case is `37 - 0 = 37`.
+
+Here is the formatted balance report:
+
+```
+For Order [00001/2001] | Building [01] Phase [101]:
+- Part Mark: [50]
+- Planned Qty: [37]
+- Completed Qty: [0]
+- Individual Balance: [37]
+```
+
+Note: The placeholders `[order_id/job_number]`, `[bld]`, `[phase]`, `[part_mark]`, `[qty]`, `[comp_qty]`, and `[balance]` are filled with the actual values from the provided data.
